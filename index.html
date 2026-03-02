@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget Tracker SPA</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 600px;
+    margin: 40px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+h1 {
+    text-align: center;
+}
+
+.balance {
+    text-align: center;
+    font-size: 24px;
+    margin: 20px 0;
+}
+
+.summary {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.summary div {
+    width: 48%;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.income {
+    background: #e6ffed;
+    color: #2e7d32;
+}
+
+.expense {
+    background: #ffe6e6;
+    color: #c62828;
+}
+
+form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+form input, form select, form button {
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+form button {
+    cursor: pointer;
+    background: #1976d2;
+    color: white;
+    border: none;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-left: 5px solid;
+    background: #fafafa;
+    border-radius: 5px;
+}
+
+li.income-item {
+    border-color: #2e7d32;
+}
+
+li.expense-item {
+    border-color: #c62828;
+}
+
+.delete-btn {
+    background: none;
+    border: none;
+    color: red;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>💰 Budget Tracker</h1>
+
+    <div class="balance">
+        Баланс: <span id="balance">0</span> грн
+    </div>
+
+    <div class="summary">
+        <div class="income">
+            Дохід: <span id="income">0</span> грн
+        </div>
+        <div class="expense">
+            Витрати: <span id="expense">0</span> грн
+        </div>
+    </div>
+
+    <form id="transaction-form">
+        <input type="text" id="description" placeholder="Опис" required>
+        <input type="number" id="amount" placeholder="Сума" required>
+        <select id="type">
+            <option value="income">Дохід</option>
+            <option value="expense">Витрата</option>
+        </select>
+        <button type="submit">Додати</button>
+    </form>
+
+    <ul id="transaction-list"></ul>
+</div>
+
+<script>
+let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+const form = document.getElementById("transaction-form");
+const list = document.getElementById("transaction-list");
+const balanceEl = document.getElementById("balance");
+const incomeEl = document.getElementById("income");
+const expenseEl = document.getElementById("expense");
+
+function saveTransactions() {
+    localStorage.setItem("transactions", JSON.stringify(transactions));
+}
+
+function updateUI() {
+    list.innerHTML = "";
+
+    let income = 0;
+    let expense = 0;
+
+    transactions.forEach((t, index) => {
+        const li = document.createElement("li");
+        li.classList.add(t.type === "income" ? "income-item" : "expense-item");
+
+        li.innerHTML = `
+            ${t.description} 
+            <span>
+                ${t.type === "expense" ? "-" : "+"}${t.amount} грн
+                <button class="delete-btn" onclick="deleteTransaction(${index})">✖</button>
+            </span>
+        `;
+
+        list.appendChild(li);
+
+        if (t.type === "income") income += t.amount;
+        else expense += t.amount;
+    });
+
+    incomeEl.textContent = income;
+    expenseEl.textContent = expense;
+    balanceEl.textContent = income - expense;
+}
+
+function deleteTransaction(index) {
+    transactions.splice(index, 1);
+    saveTransactions();
+    updateUI();
+}
+
+form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const description = document.getElementById("description").value;
+    const amount = parseFloat(document.getElementById("amount").value);
+    const type = document.getElementById("type").value;
+
+    transactions.push({ description, amount, type });
+
+    saveTransactions();
+    updateUI();
+
+    form.reset();
+});
+
+updateUI();
+</script>
+
+</body>
+</html>
